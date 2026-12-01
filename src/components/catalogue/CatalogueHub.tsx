@@ -4,17 +4,28 @@ import { ChevronRight, BookOpen } from 'lucide-react';
 import DesertBackground from '../DesertBackground';
 import { edits, type Edit } from '@/data/edits';
 
+type Tile = { place: string; rotate: number; scale: number; zIndex: number };
+
 /**
- * Scattered arrangement for the 5-photo cover collage, tuned to the card's 4/5
- * aspect so the lower tiles sit above the text scrim. First tile is on top.
+ * Scattered cover-collage arrangements, keyed by photo count (4 or 5). Tuned
+ * to the card's 4/5 aspect so the lower tiles sit above the text scrim. First
+ * tile is on top.
  */
-const collagePositions = [
-  { place: 'w-[36%] md:w-[40%] top-[2%] left-[3%]', rotate: -3, scale: 1, zIndex: 5 },
-  { place: 'w-[34%] md:w-[36%] top-[5%] left-[34%]', rotate: 2, scale: 0.95, zIndex: 4 },
-  { place: 'w-[34%] md:w-[36%] top-[1%] left-[62%]', rotate: -2, scale: 0.93, zIndex: 3 },
-  { place: 'w-[36%] md:w-[38%] top-[17%] md:top-[24%] left-[12%]', rotate: 1, scale: 0.92, zIndex: 2 },
-  { place: 'w-[36%] md:w-[38%] top-[19%] md:top-[27%] left-[52%]', rotate: -1.5, scale: 0.9, zIndex: 1 },
-];
+const collageLayouts: Record<number, Tile[]> = {
+  4: [
+    { place: 'w-[40%] md:w-[46%] top-[2%] left-[5%]', rotate: -3, scale: 1, zIndex: 4 },
+    { place: 'w-[38%] md:w-[42%] top-[3%] left-[55%] md:left-[53%]', rotate: 2.5, scale: 0.96, zIndex: 3 },
+    { place: 'w-[38%] md:w-[42%] top-[14%] md:top-[29%] left-[14%] md:left-[12%]', rotate: 1.5, scale: 0.93, zIndex: 2 },
+    { place: 'w-[38%] md:w-[42%] top-[16%] md:top-[31%] left-[50%]', rotate: -2, scale: 0.9, zIndex: 1 },
+  ],
+  5: [
+    { place: 'w-[36%] md:w-[40%] top-[2%] left-[3%]', rotate: -3, scale: 1, zIndex: 5 },
+    { place: 'w-[34%] md:w-[36%] top-[5%] left-[34%]', rotate: 2, scale: 0.95, zIndex: 4 },
+    { place: 'w-[34%] md:w-[36%] top-[1%] left-[62%]', rotate: -2, scale: 0.93, zIndex: 3 },
+    { place: 'w-[36%] md:w-[38%] top-[17%] md:top-[24%] left-[12%]', rotate: 1, scale: 0.92, zIndex: 2 },
+    { place: 'w-[36%] md:w-[38%] top-[19%] md:top-[27%] left-[52%]', rotate: -1.5, scale: 0.9, zIndex: 1 },
+  ],
+};
 
 /**
  * EditCard - one monthly edit, linking to its PDF viewer page
@@ -22,6 +33,7 @@ const collagePositions = [
 const EditCard: React.FC<{ edit: Edit; index: number }> = ({ edit, index }) => {
   const prefersReducedMotion = useReducedMotion();
   const smoothEasing = [0.25, 0.46, 0.45, 0.94];
+  const collagePositions = collageLayouts[edit.coverImages.length] ?? collageLayouts[5];
 
   return (
     <motion.a
